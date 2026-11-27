@@ -63,8 +63,8 @@ import org.burningwave.function.ThrowingTriFunction;
  * <p>
  * The JVM driver is enabled by default and is created when this class is initialized: if it cannot be created, for
  * example because ToolFactory JVM Driver is not available, a message is printed on the standard error and only the
- * reflection API is used. {@link Configuration#disableDriver()} disables it before the initialization and
- * {@link #enableDriver()} creates it afterwards, if needed; in this version {@link #disableDriver()} has no effect:
+ * reflection API is used. {@link Configuration#disableDriver()} disables it before the initialization, while
+ * {@link #disableDriver()} and {@link #enableDriver()} switch it afterwards:
  * <pre>{@code
  * Facade.Configuration.disableDriver();
  * Field[] fields = Facade.INSTANCE.getDeclaredFields(MyClass.class);
@@ -206,7 +206,7 @@ public class Facade {
 		methodInvokers.clear();
 		constructorInvokers.clear();
 		consulterRetrievers.clear();
-		if (driver != null) {
+		if (driverEnabled) {
 			fieldRetrievers.add(new ThrowingFunction<Class<?>, Field[], Throwable>() {
 				@Override
 				public Field[] apply(final Class<?> clazz) throws Throwable {
@@ -382,9 +382,7 @@ public class Facade {
 	}
 
 	/**
-	 * Rebuilds the operations without the JVM driver: in this version, however, the operations use the JVM driver
-	 * whenever it has been created, so this method has no effect. To use only the reflection API, call
-	 * {@link Configuration#disableDriver()} before the class {@link Facade} is initialized.
+	 * Makes the operations use only the reflection API: the JVM driver is kept and can be enabled again.
 	 *
 	 * @return this object
 	 */
