@@ -95,7 +95,7 @@
 		<jacoco-maven-plugin.version>0.7.6.201602180812</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.9.1</junit-jupiter.version>
 		<junit.version>4.12</junit.version>
-		<burningwave-jvm-driver.version>8.19.1</burningwave-jvm-driver.version>
+		<io_github_toolfactory-jvm-driver.version>10.1.1</io_github_toolfactory-jvm-driver.version>
 		<central-publishing-maven-plugin.version>0.8.0</central-publishing-maven-plugin.version>
 		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<maven-bundle-plugin.version>5.1.9</maven-bundle-plugin.version>
@@ -124,9 +124,9 @@
 	<dependencies>
 		
 		<dependency>
-			<groupId>org.burningwave</groupId>
+			<groupId>io.github.toolfactory</groupId>
 			<artifactId>jvm-driver</artifactId>
-			<version>${burningwave-jvm-driver.version}</version>
+			<version>${io_github_toolfactory-jvm-driver.version}</version>
 			<scope>provided</scope>
 		</dependency>
 
@@ -217,7 +217,7 @@
 						<Bundle-Description>${project.description}</Bundle-Description>
 						<Bundle-Version>${project.version}</Bundle-Version>
 						<Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=1.7))"</Require-Capability>
-						<Import-Package>io.github.toolfactory.jvm;version="9.6.0";resolution:=optional,org.burningwave.jvm;version="${burningwave-jvm-driver.version}";resolution:=optional</Import-Package>
+						<Import-Package>io.github.toolfactory.jvm;version="${io_github_toolfactory-jvm-driver.version}";resolution:=optional</Import-Package>
 						<Multi-Release>true</Multi-Release>
     					<_dsannotations>*</_dsannotations><!-- Enable processing of OSGI DS component annotations -->
 						<_metatypeannotations>*</_metatypeannotations><!-- Enable processing of OSGI metatype annotations -->
