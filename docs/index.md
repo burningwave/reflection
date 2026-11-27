@@ -7,21 +7,20 @@
 [![Maven Central with version prefix filter](https://img.shields.io/maven-central/v/org.burningwave/reflection/3)](https://maven-badges.herokuapp.com/maven-central/org.burningwave/reflection/)
 [![GitHub](https://img.shields.io/github/license/burningwave/reflection)](https://github.com/burningwave/reflection/blob/master/LICENSE)
 
-[![Platforms](https://img.shields.io/badge/platforms-Windows%2C%20Mac%20OS%2C%20Linux-orange)](https://github.com/burningwave/reflection/actions/runs/14531567443)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%2C%20Mac%20OS%2C%20Linux-orange)](https://github.com/burningwave/reflection/actions/runs/46062650998)
 
-[![Supported JVM](https://img.shields.io/badge/supported%20JVM-7%2C%208%2C%209+-blueviolet)](https://github.com/burningwave/reflection/actions/runs/14531567443)
+[![Supported JVM](https://img.shields.io/badge/supported%20JVM-7%2C%208%2C%209+%20(27)-blueviolet)](https://github.com/burningwave/reflection/actions/runs/46062650998)
 
 [![Coveralls github branch](https://img.shields.io/coveralls/github/burningwave/reflection/main)](https://coveralls.io/github/burningwave/reflection?branch=main)
 [![GitHub open issues](https://img.shields.io/github/issues/burningwave/reflection)](https://github.com/burningwave/reflection/issues)
 [![GitHub closed issues](https://img.shields.io/github/issues-closed/burningwave/reflection)](https://github.com/burningwave/reflection/issues?q=is%3Aissue+is%3Aclosed)
 
-[![Artifact downloads](https://www.burningwave.org/generators/generate-burningwave-artifact-downloads-badge.php?artifactId=reflection)](https://www.burningwave.org/artifact-downloads/?show-overall-trend-chart=false&artifactId=reflection&startDate=2022-11)
 [![Repository dependents](https://badgen.net/github/dependents-repo/burningwave/reflection)](https://github.com/burningwave/reflection/network/dependents)
 [![HitCount](https://www.burningwave.org/generators/generate-visited-pages-badge.php)](https://www.burningwave.org#bw-counters)
 
 Extracted from [**Burningwave Core**](https://burningwave.github.io/core/), Burningwave Reflection is an advanced, free and open source reflection engine.
 
-The main difference with Burningwave Core's reflection engine is that **the use of the [JVM Driver](https://burningwave.github.io/jvm-driver/) is optional and if the containing library is not present in the class path it is not used by default**. 
+The main difference with Burningwave Core's reflection engine is that **the use of the [JVM Driver](https://toolfactory.github.io/jvm-driver/) is optional and if the containing library is not present in the class path it is not used by default**. 
 
 And now we will see:
 * [including Burningwave Reflection in your project](#Including-Burningwave-Reflection-in-your-project)
@@ -39,7 +38,7 @@ If you are on Java 8 and later, to include Burningwave Reflection library in you
 <dependency>
     <groupId>org.burningwave</groupId>
     <artifactId>reflection</artifactId>
-    <version>4.5.2</version>
+    <version>4.6.0</version>
 </dependency>
 ```
 
@@ -48,7 +47,7 @@ If you are on **Java 7 and later**, use this instead:
 <dependency>
     <groupId>org.burningwave</groupId>
     <artifactId>reflection</artifactId>
-    <version>3.8.2-fjs</version>
+    <version>3.9.0-fjs</version>
 </dependency>
 ```
 
@@ -63,17 +62,17 @@ requires org.burningwave.reflection;
 By default the JVM Driver is not imported by the Reflection library, so if you want to use it you just need to add the following to your pom:
 ```xml
 <dependency>
-    <groupId>org.burningwave</groupId>
+    <groupId>io.github.toolfactory</groupId>
     <artifactId>jvm-driver</artifactId>
-    <version>8.19.1</version>
+    <version>10.1.1</version>
 </dependency>	
 ```
 ... And the following to your `module-info.java`: 
 
 ```java
+requires org.burningwave.jni;
 requires jdk.unsupported;
 requires io.github.toolfactory.jvm;
-requires org.burningwave.jvm;
 ```
 If you want to add the JVM Driver to your project it is also possible to [disable it programmatically](#Configuration).
 
