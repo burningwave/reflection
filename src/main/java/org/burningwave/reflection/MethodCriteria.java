@@ -37,6 +37,17 @@ import org.burningwave.function.ThrowingBiPredicate;
 import org.burningwave.function.ThrowingFunction;
 import org.burningwave.function.ThrowingPredicate;
 
+/**
+ * A criteria that selects the methods of a class:
+ * <pre>{@code
+ * MethodCriteria criteria = MethodCriteria.forEntireClassHierarchy().name(new ThrowingPredicate<String, RuntimeException>() {
+ *     public boolean test(String name) {
+ *         return name.equals("execute");
+ *     }
+ * }).and().parameterTypesAreAssignableFrom(String.class);
+ * Collection<Method> methods = Methods.INSTANCE.findAllAndMakeThemAccessible(criteria, MyClass.class);
+ * }</pre>
+ */
 public class MethodCriteria extends ExecutableMemberCriteria<
 	Method, MethodCriteria, Criteria.TestContext<Method, MethodCriteria>
 > {
@@ -45,18 +56,40 @@ public class MethodCriteria extends ExecutableMemberCriteria<
 		super();
 	}
 
+	/**
+	 * Creates a criteria that stops scanning the hierarchy after the first class that matches a predicate.
+	 *
+	 * @param predicate the predicate, which receives the class where the search started and the class being scanned
+	 * @return the new criteria
+	 */
 	public static MethodCriteria byScanUpTo(ThrowingBiPredicate<Class<?>, Class<?>, ? extends Throwable> predicate) {
 		return new MethodCriteria().scanUpTo(predicate);
 	}
 
+	/**
+	 * Creates a criteria that stops scanning the hierarchy after the first class that matches a predicate.
+	 *
+	 * @param predicate the predicate, which receives the class being scanned
+	 * @return the new criteria
+	 */
 	public static MethodCriteria byScanUpTo(ThrowingPredicate<Class<?>, ? extends Throwable> predicate) {
 		return new MethodCriteria().scanUpTo(predicate);
 	}
 
+	/**
+	 * Creates a criteria that scans the whole hierarchy of the class where the search starts, up to {@link Object}.
+	 *
+	 * @return the new criteria
+	 */
 	public static MethodCriteria forEntireClassHierarchy() {
 		return new MethodCriteria();
 	}
 
+	/**
+	 * Creates a criteria that does not scan the superclasses of the class where the search starts.
+	 *
+	 * @return the new criteria
+	 */
 	public static MethodCriteria withoutConsideringParentClasses() {
 		return byScanUpTo(new ThrowingBiPredicate<Class<?>, Class<?>, Throwable>() {
 			@Override
@@ -66,6 +99,12 @@ public class MethodCriteria extends ExecutableMemberCriteria<
 		});
 	}
 
+	/**
+	 * Adds a condition on the return type of the method.
+	 *
+	 * @param predicate the predicate, which receives the return type of the method
+	 * @return this criteria
+	 */
 	public MethodCriteria returnType(final ThrowingPredicate<Class<?>, ? extends Throwable> predicate) {
 		this.predicate = concat(
 			this.predicate,

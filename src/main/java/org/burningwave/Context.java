@@ -31,22 +31,50 @@ package org.burningwave;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * A map of parameters, each identified by an enum constant: it is the base of {@link Criteria.TestContext}.
+ */
 @SuppressWarnings("unchecked")
 public class Context {
+	/**
+	 * The parameters, by name.
+	 */
 	protected Map<Enum<?>, Object> context;
 
+	/**
+	 * Creates an empty context.
+	 */
 	protected Context() {
 		context = new ConcurrentHashMap<>();
 	}
 
+	/**
+	 * Creates an empty context.
+	 *
+	 * @return the new context
+	 */
 	public static Context create() {
 		return new Context();
 	}
 
+	/**
+	 * Returns a parameter.
+	 *
+	 * @param <T> the type of the parameter
+	 * @param name the name of the parameter
+	 * @return the value of the parameter, or {@code null} if it is not set
+	 */
 	public <T> T get(Enum<?> name) {
 		return ((T)context.get(name));
 	}
 
+	/**
+	 * Sets a parameter, or removes it if the value is {@code null}.
+	 *
+	 * @param name the name of the parameter
+	 * @param parameter the value of the parameter
+	 * @return this context
+	 */
 	public Context put(Enum<?> name, Object parameter) {
 		if (parameter != null) {
 			context.put(name, parameter);

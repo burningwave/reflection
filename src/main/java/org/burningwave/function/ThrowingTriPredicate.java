@@ -28,8 +28,25 @@
  */
 package org.burningwave.function;
 
+/**
+ * A predicate on three arguments that can throw an exception.
+ *
+ * @param <P0> the type of the first argument
+ * @param <P1> the type of the second argument
+ * @param <P2> the type of the third argument
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingTriPredicate<P0, P1, P2, E extends Throwable> {
 
+    /**
+     * Evaluates the predicate.
+     *
+     * @param p0 the first argument
+     * @param p1 the second argument
+     * @param p2 the third argument
+     * @return {@code true} if the arguments match the predicate
+     * @throws E if the predicate throws it
+     */
     boolean test(P0 p0, P1 p1, P2 p2) throws E;
 
 

@@ -28,8 +28,22 @@
  */
 package org.burningwave.function;
 
+/**
+ * A function that receives one argument and produces a result, and that can throw an exception.
+ *
+ * @param <T> the type of the argument
+ * @param <R> the type of the result
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingFunction<T, R, E extends Throwable> {
 
+    /**
+     * Applies the function.
+     *
+     * @param t the argument
+     * @return the result
+     * @throws E if the function throws it
+     */
     R apply(T t) throws E;
 
 }

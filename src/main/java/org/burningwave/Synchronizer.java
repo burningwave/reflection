@@ -32,8 +32,15 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.burningwave.function.ThrowingSupplier;
 
+/**
+ * Executes code in mutual exclusion by id: each id has a {@link Mutex}, which is created when it is needed and removed
+ * when no thread uses it anymore.
+ */
 public class Synchronizer {
 
+	/**
+	 * The instance of this class.
+	 */
 	public final static Synchronizer INSTANCE;
 
 	static {
@@ -48,6 +55,12 @@ public class Synchronizer {
 		mutexes = new ConcurrentHashMap<>();
 	}
 
+	/**
+	 * Executes code while holding the mutex with an id.
+	 *
+	 * @param id the id of the mutex
+	 * @param executable the code to execute
+	 */
 	public void execute(String id, Runnable executable) {
 		try (Mutex mutex = getMutex(id);) {
 			synchronized (mutex) {
@@ -56,6 +69,15 @@ public class Synchronizer {
 		}
 	}
 
+	/**
+	 * Executes code that returns a value while holding the mutex with an id. If the code throws an exception, this
+	 * method throws it, even though it does not declare it.
+	 *
+	 * @param <T> the type of the value
+	 * @param id the id of the mutex
+	 * @param executable the code to execute
+	 * @return the value returned by the code
+	 */
 	public <T> T execute(String id, ThrowingSupplier<T, ? extends Throwable> executable) {
 		try (Mutex mutex = getMutex(id);) {
 			synchronized (mutex) {
@@ -68,6 +90,13 @@ public class Synchronizer {
 		}
 	}
 
+	/**
+	 * Returns the mutex with an id, creating it if it does not exist, and counts the caller among its clients: the
+	 * caller must close the mutex after using it, and the mutex is removed when its last client closes it.
+	 *
+	 * @param id the id of the mutex
+	 * @return the mutex
+	 */
 	public Mutex getMutex(String id) {
 		Mutex newMutex = this.new Mutex(id);
 		while (true) {
@@ -82,6 +111,9 @@ public class Synchronizer {
 		}
     }
 
+	/**
+	 * The lock of an id: the code is executed while holding its monitor.
+	 */
 	public class Mutex implements java.io.Closeable {
 		int clientsCount = 1;
 		String id;
@@ -89,6 +121,9 @@ public class Synchronizer {
 			this.id = id;
 		}
 
+		/**
+		 * Releases the mutex for the caller: when its last client releases it, it is removed.
+		 */
 		@Override
 		public void close() {
 			if (--clientsCount < 1) {

@@ -28,8 +28,24 @@
  */
 package org.burningwave.function;
 
+/**
+ * A function that receives two arguments and produces a result, and that can throw an exception.
+ *
+ * @param <P0> the type of the first argument
+ * @param <P1> the type of the second argument
+ * @param <R> the type of the result
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingBiFunction<P0, P1, R, E extends Throwable> {
 
+    /**
+     * Applies the function.
+     *
+     * @param p0 the first argument
+     * @param p1 the second argument
+     * @return the result
+     * @throws E if the function throws it
+     */
     R apply(P0 p0, P1 p1) throws E;
 
 }

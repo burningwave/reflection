@@ -29,8 +29,20 @@
 package org.burningwave.function;
 
 
+/**
+ * A supplier of results that can throw an exception.
+ *
+ * @param <T> the type of the result
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingSupplier<T, E extends Throwable> {
 
+	/**
+	 * Returns a result.
+	 *
+	 * @return the result
+	 * @throws E if the supplier throws it
+	 */
 	T get() throws E;
 
 }

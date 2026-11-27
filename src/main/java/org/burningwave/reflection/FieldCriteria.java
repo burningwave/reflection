@@ -37,6 +37,17 @@ import org.burningwave.function.ThrowingFunction;
 import org.burningwave.function.ThrowingPredicate;
 
 
+/**
+ * A criteria that selects the fields of a class:
+ * <pre>{@code
+ * FieldCriteria criteria = FieldCriteria.forEntireClassHierarchy().name(new ThrowingPredicate<String, RuntimeException>() {
+ *     public boolean test(String name) {
+ *         return name.equals("value");
+ *     }
+ * });
+ * Collection<Field> fields = Fields.INSTANCE.findAllAndMakeThemAccessible(criteria, MyClass.class);
+ * }</pre>
+ */
 public class FieldCriteria extends MemberCriteria<
 	Field, FieldCriteria, Criteria.TestContext<Field, FieldCriteria>
 > {
@@ -44,14 +55,30 @@ public class FieldCriteria extends MemberCriteria<
 		super();
 	}
 
+	/**
+	 * Creates a criteria that stops scanning the hierarchy after the first class that matches a predicate.
+	 *
+	 * @param predicate the predicate, which receives the class where the search started and the class being scanned
+	 * @return the new criteria
+	 */
 	public static FieldCriteria byScanUpTo(final ThrowingBiPredicate<Class<?>, Class<?>, ? extends Throwable> predicate) {
 		return new FieldCriteria().scanUpTo(predicate);
 	}
 
+	/**
+	 * Creates a criteria that scans the whole hierarchy of the class where the search starts, up to {@link Object}.
+	 *
+	 * @return the new criteria
+	 */
 	public static FieldCriteria forEntireClassHierarchy() {
 		return new FieldCriteria();
 	}
 
+	/**
+	 * Creates a criteria that does not scan the superclasses of the class where the search starts.
+	 *
+	 * @return the new criteria
+	 */
 	public static FieldCriteria withoutConsideringParentClasses() {
 		return byScanUpTo(new ThrowingBiPredicate<Class<?>, Class<?>, Throwable>() {
 			@Override
@@ -61,6 +88,12 @@ public class FieldCriteria extends MemberCriteria<
 		});
 	}
 
+	/**
+	 * Adds a condition on the type of the field.
+	 *
+	 * @param predicate the predicate, which receives the type of the field
+	 * @return this criteria
+	 */
 	public FieldCriteria type(final ThrowingPredicate<Class<?>, ? extends Throwable> predicate) {
 		this.predicate = concat(
 			this.predicate,

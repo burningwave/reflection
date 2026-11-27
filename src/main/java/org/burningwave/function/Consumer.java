@@ -28,8 +28,19 @@
  */
 package org.burningwave.function;
 
+/**
+ * An operation that receives one argument and returns no result: the version of {@code java.util.function.Consumer} for
+ * Java 7.
+ *
+ * @param <T> the type of the argument
+ */
 public interface Consumer<T> {
 
+    /**
+     * Performs the operation.
+     *
+     * @param t the argument
+     */
     void accept(T t);
 
 }

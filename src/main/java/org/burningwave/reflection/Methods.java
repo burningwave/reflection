@@ -51,9 +51,22 @@ import org.burningwave.function.ThrowingSupplier;
 import org.burningwave.function.ThrowingTriFunction;
 import org.burningwave.function.ThrowingTriPredicate;
 
+/**
+ * Finds methods and invokes them, also when they are not accessible. The methods that receive a method name search it
+ * in the class of the target object, then in its interfaces and superclasses, among the methods whose parameters accept
+ * the arguments, and make it accessible; the found methods and their method handles are cached:
+ * <pre>{@code
+ * String result = Methods.INSTANCE.invoke(object, "privateMethod", "argument");
+ * Integer sum = Methods.INSTANCE.invokeStatic(Calculator.class, "sum", 1, 2);
+ * }</pre>
+ * A method with a variable arity parameter accepts its last arguments both as an array and as separate values.
+ */
 @SuppressWarnings("unchecked")
 public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria> {
 
+	/**
+	 * The instance of this class.
+	 */
 	public final static Methods INSTANCE;
 
 	static {
@@ -62,6 +75,12 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 
 	private Methods(){}
 
+	/**
+	 * Returns all the methods of a class and of its hierarchy, made accessible. The result is cached.
+	 *
+	 * @param targetClass the class
+	 * @return the methods
+	 */
 	public Collection<Method> findAllAndMakeThemAccessible(
 		final Class<?> targetClass
 	) {
@@ -78,6 +97,16 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 		);
 	}
 
+	/**
+	 * Returns the methods with a given name, in a class and in its hierarchy, whose parameters accept arguments of the
+	 * given types, made accessible: a {@code null} type matches any parameter and, without types, the methods without
+	 * parameters and the ones with only a variable arity parameter are returned. The result is cached.
+	 *
+	 * @param targetClass the class
+	 * @param methodName the name of the methods
+	 * @param inputParameterTypesOrSubTypes the types of the arguments
+	 * @return the methods
+	 */
 	public Collection<Method> findAllByExactNameAndMakeThemAccessible(
 		final Class<?> targetClass,
 		final String methodName,
@@ -96,6 +125,16 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 		);
 	}
 
+	/**
+	 * Returns the methods whose name matches a regular expression, in a class and in its hierarchy, whose parameters
+	 * accept arguments of the given types, made accessible: the types are handled as
+	 * {@link #findAllByExactNameAndMakeThemAccessible(Class, String, Class...)} does. The result is cached.
+	 *
+	 * @param targetClass the class
+	 * @param regEx the regular expression
+	 * @param inputParameterTypesOrSubTypes the types of the arguments
+	 * @return the methods
+	 */
 	public Collection<Method> findAllByMatchedNameAndMakeThemAccessible(
 		final Class<?> targetClass,
 		final String regEx,
@@ -113,10 +152,30 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 		);
 	}
 
+	/**
+	 * Returns a method handle for the method chosen as {@link #findFirstAndMakeItAccessible(Class, String, Class...)}
+	 * does. The method handle of an instance method invokes that very method, even if a subclass overrides it. If there
+	 * is no such method, this method throws a {@link NoSuchMethodException}.
+	 *
+	 * @param targetClass the class
+	 * @param methodName the name of the method
+	 * @param inputParameterTypesOrSubTypes the types of the arguments
+	 * @return the method handle
+	 */
 	public MethodHandle findDirectHandle(final Class<?> targetClass, final String methodName, final Class<?>... inputParameterTypesOrSubTypes) {
 		return findDirectHandleBox(targetClass, methodName, inputParameterTypesOrSubTypes).getHandler();
 	}
 
+	/**
+	 * Returns the first method with a given name, in a class and in its hierarchy, whose parameters accept arguments of
+	 * the given types, made accessible: if more methods match, the first one whose parameter types are exactly the
+	 * given ones, primitive types and their wrappers being equal, is preferred.
+	 *
+	 * @param targetClass the class
+	 * @param memberName the name of the method
+	 * @param inputParameterTypesOrSubTypes the types of the arguments
+	 * @return the method, or {@code null} if no method matches
+	 */
 	public Method findFirstAndMakeItAccessible(final Class<?> targetClass, final String memberName, final Class<?>... inputParameterTypesOrSubTypes) {
 		final Collection<Method> members = findAllByExactNameAndMakeThemAccessible(targetClass, memberName, inputParameterTypesOrSubTypes);
 		if (members.size() == 1) {
@@ -132,6 +191,16 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 	}
 
 
+	/**
+	 * Returns the only method with a given name, in a class and in its hierarchy, whose parameters accept arguments of
+	 * the given types, made accessible. If more methods match, it returns the only one whose parameter types are
+	 * exactly the given ones and, if there is not just one, it throws an {@link IllegalArgumentException}.
+	 *
+	 * @param targetClass the class
+	 * @param memberName the name of the method
+	 * @param inputParameterTypesOrSubTypes the types of the arguments
+	 * @return the method, or {@code null} if no method matches
+	 */
 	public Method findOneAndMakeItAccessible(final Class<?> targetClass, final String memberName, final Class<?>... inputParameterTypesOrSubTypes) {
 		final Collection<Method> members = findAllByExactNameAndMakeThemAccessible(targetClass, memberName, inputParameterTypesOrSubTypes);
 		if (members.size() == 1) {
@@ -160,10 +229,32 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 		return null;
 	}
 
+	/**
+	 * Invokes a method through {@link Facade#invoke(Object, Method, Object[])}.
+	 *
+	 * @param <T> the type of the result
+	 * @param target the object, or {@code null} for a static method
+	 * @param method the method
+	 * @param params the arguments
+	 * @return the value returned by the method
+	 */
 	public <T> T invoke(final Object target, final Method method, final Object... params) {
 		return Facade.INSTANCE.invoke(target, method, params);
 	}
 
+	/**
+	 * Invokes a method of an object, chosen by name and by the types of the arguments as
+	 * {@link #findFirstAndMakeItAccessible(Class, String, Class...)} does. The method is invoked through its method
+	 * handle, see {@link #findDirectHandle(Class, String, Class...)}, and, if that fails, through
+	 * {@link #invoke(Object, Method, Object...)}. If there is no such method, this method throws a
+	 * {@link NoSuchMethodException}.
+	 *
+	 * @param <T> the type of the result
+	 * @param target the object
+	 * @param methodName the name of the method
+	 * @param arguments the arguments
+	 * @return the value returned by the method
+	 */
 	public <T> T invoke(final Object target, final String methodName, final Object... arguments) {
 		return Handler.getFirst(
 			new ThrowingSupplier<T,Throwable>() {
@@ -211,6 +302,16 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 		);
 	}
 
+	/**
+	 * Invokes a static method of a class, chosen by name and by the types of the arguments, as
+	 * {@link #invoke(Object, String, Object...)} does.
+	 *
+	 * @param <T> the type of the result
+	 * @param targetClass the class
+	 * @param methodName the name of the method
+	 * @param arguments the arguments
+	 * @return the value returned by the method
+	 */
 	public 	<T> T invokeStatic(final Class<?> targetClass, final String methodName, final Object... arguments) {
 		return Handler.getFirst(
 			new ThrowingSupplier<T, RuntimeException>() {
@@ -408,10 +509,18 @@ public class Methods extends Members.Handler.OfExecutable<Method, MethodCriteria
 		);
 	}
 
+	/**
+	 * Thrown when a method is not found: unlike {@link java.lang.NoSuchMethodException}, it is unchecked.
+	 */
 	public static class NoSuchMethodException extends RuntimeException {
 
 		private static final long serialVersionUID = -2912826056405333039L;
 
+		/**
+		 * Creates the exception.
+		 *
+		 * @param message the detail message
+		 */
 		public NoSuchMethodException(final String message) {
 			super(message);
 		}

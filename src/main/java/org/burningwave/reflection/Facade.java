@@ -53,10 +53,34 @@ import org.burningwave.function.ThrowingSupplier;
 import org.burningwave.function.ThrowingTriConsumer;
 import org.burningwave.function.ThrowingTriFunction;
 
+/**
+ * The access point of the library to the reflection of the JVM: it retrieves the members declared by a class, makes
+ * them accessible, reads and writes the fields, invokes the methods and the constructors and supplies a lookup with
+ * full access to a class. Each operation is tried through the JVM driver of ToolFactory, when it is enabled, then
+ * through the reflection API and then through the reflection API after making the member accessible: the first way that
+ * succeeds gives the result and, if all of them fail, the exception of the last one is thrown, even though the methods
+ * do not declare it.
+ * <p>
+ * The JVM driver is enabled by default and is created when this class is initialized: if it cannot be created, for
+ * example because ToolFactory JVM Driver is not available, a message is printed on the standard error and only the
+ * reflection API is used. {@link Configuration#disableDriver()} disables it before the initialization and
+ * {@link #enableDriver()} creates it afterwards, if needed; in this version {@link #disableDriver()} has no effect:
+ * <pre>{@code
+ * Facade.Configuration.disableDriver();
+ * Field[] fields = Facade.INSTANCE.getDeclaredFields(MyClass.class);
+ * }</pre>
+ */
 @SuppressWarnings("unchecked")
 public class Facade {
+	/**
+	 * The configuration of {@link Facade}, which must be set before the class {@link Facade} is initialized: after
+	 * that, it cannot be changed.
+	 */
 	public static final class Configuration {
 
+		/**
+		 * The keys of the configuration values.
+		 */
 		public static final class Key {
 
 			private static final String JVM_DRIVER_ENABLED = "jvm-driver.enabled";
@@ -74,6 +98,10 @@ public class Facade {
 
 		private Configuration() {}
 
+		/**
+		 * Disables the JVM driver, so that {@link Facade} uses only the reflection API. If the class {@link Facade} has
+		 * already been initialized, this method throws an {@link UnsupportedOperationException}.
+		 */
 		public static void disableDriver() {
 			putConfigurationValue(Configuration.Key.JVM_DRIVER_ENABLED, false);
 		}
@@ -95,6 +123,9 @@ public class Facade {
 
 	}
 
+	/**
+	 * The instance of this class.
+	 */
 	public static final Facade INSTANCE;
 
 	private static Object driver;
@@ -340,15 +371,34 @@ public class Facade {
 		);
 	}
 
+	/**
+	 * Returns the JVM driver of ToolFactory.
+	 *
+	 * @param <D> the type of the driver, that is {@code io.github.toolfactory.jvm.Driver}
+	 * @return the driver, or {@code null} if it has not been created
+	 */
 	public <D> D getDriver() {
 		return (D)driver;
 	}
 
+	/**
+	 * Rebuilds the operations without the JVM driver: in this version, however, the operations use the JVM driver
+	 * whenever it has been created, so this method has no effect. To use only the reflection API, call
+	 * {@link Configuration#disableDriver()} before the class {@link Facade} is initialized.
+	 *
+	 * @return this object
+	 */
 	public Facade disableDriver() {
 		init(false);
 		return this;
 	}
 
+	/**
+	 * Makes the operations use the JVM driver first, creating it if needed. If the driver cannot be created, this
+	 * method throws the exception of its creation.
+	 *
+	 * @return this object
+	 */
 	public Facade enableDriver() {
 		if (driver == null) {
 			driver = io.github.toolfactory.jvm.Driver.Factory.getNewDynamic();
@@ -357,11 +407,27 @@ public class Facade {
 		return this;
 	}
 
+	/**
+	 * Clears the caches of the library, which hold the members and the method handles found.
+	 *
+	 * @return this object
+	 */
 	public Facade clearCache() {
 		Cache.INSTANCE.clear(true);
 		return this;
 	}
 
+	/**
+	 * Runs a function with a lookup that has full access to a class. The lookups are retrieved, in order, through the
+	 * JVM driver, when it is enabled, through {@link MethodHandles#lookup()} called by this class and through
+	 * {@code MethodHandles.privateLookupIn}: the function is run with each of them until it succeeds and, if it fails
+	 * with all of them, this method throws the exception of the last attempt, even though it does not declare it.
+	 *
+	 * @param <R> the type of the result
+	 * @param cls the class
+	 * @param executor the function, which receives the lookup
+	 * @return the lookup with which the function succeeded, mapped to the result of the function
+	 */
 	public <R> Map.Entry<MethodHandles.Lookup, R> executeWithConsulter(final Class<?> cls, final ThrowingFunction<MethodHandles.Lookup, R, ? extends Throwable> executor) {
 		Throwable exception = null;
 		MethodHandles.Lookup consulter = null;
@@ -378,6 +444,14 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Returns the constructors declared by a class, retrieved through the JVM driver, when it is enabled, or through
+	 * the reflection API.
+	 *
+	 * @param <T> the type of the class
+	 * @param clazz the class
+	 * @return the constructors
+	 */
 	public <T> Constructor<T>[] getDeclaredConstructors(final Class<T> clazz) {
 		Throwable exception = null;
 		for (final ThrowingFunction<Class<?>, Constructor<?>[], Throwable> constructorRetriever : constructorRetrievers) {
@@ -390,6 +464,13 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Returns the fields declared by a class, retrieved through the JVM driver, when it is enabled, which also returns
+	 * the fields that the reflection API filters out, or through the reflection API.
+	 *
+	 * @param clazz the class
+	 * @return the fields
+	 */
 	public Field[] getDeclaredFields(final Class<?> clazz) {
 		Throwable exception = null;
 		for (final ThrowingFunction<Class<?>, Field[], Throwable> fieldRetriever : fieldRetrievers) {
@@ -402,6 +483,13 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Returns the methods declared by a class, retrieved through the JVM driver, when it is enabled, which also returns
+	 * the methods that the reflection API filters out, or through the reflection API.
+	 *
+	 * @param clazz the class
+	 * @return the methods
+	 */
 	public Method[] getDeclaredMethods(final Class<?> clazz) {
 		Throwable exception = null;
 		for (final ThrowingFunction<Class<?>, Method[], Throwable> methodRetriever : methodRetrievers) {
@@ -414,6 +502,15 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Returns the value of a field of an object, read through the JVM driver, when it is enabled, or through the
+	 * reflection API, making the field accessible if needed.
+	 *
+	 * @param <T> the type of the value
+	 * @param target the object, or {@code null} for a static field
+	 * @param field the field
+	 * @return the value of the field
+	 */
 	public <T> T getFieldValue(final Object target, final Field field) {
 		Throwable exception = null;
 		for (final ThrowingBiFunction<Object, Field, Object, Throwable> fieldValueRetriever : fieldValueRetrievers) {
@@ -426,6 +523,16 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Invokes a method through the JVM driver, when it is enabled, or through the reflection API, making the method
+	 * accessible if needed. A {@code null} array of arguments is passed as an array with a single {@code null} element.
+	 *
+	 * @param <T> the type of the result
+	 * @param target the object, or {@code null} for a static method
+	 * @param method the method
+	 * @param params the arguments
+	 * @return the value returned by the method
+	 */
 	public <T> T invoke(final Object target, final Method method, Object[] params) {
 		if (params == null) {
 			params = new Object[] {null};
@@ -441,6 +548,16 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Creates an object through a constructor, invoked through the JVM driver, when it is enabled, or through the
+	 * reflection API, making the constructor accessible if needed. A {@code null} array of arguments is passed as an
+	 * array with a single {@code null} element.
+	 *
+	 * @param <T> the type of the object
+	 * @param constructor the constructor
+	 * @param parameters the arguments
+	 * @return the new object
+	 */
 	public <T> T newInstance(final Constructor<T> constructor, Object... parameters) {
 		if (parameters == null) {
 			parameters = new Object[] {null};
@@ -456,6 +573,15 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Sets the accessible flag of a field, a method or a constructor through the JVM driver, when it is enabled, which
+	 * also works when the module system would not allow it, or through the reflection API.
+	 *
+	 * @param <A> the type of the member
+	 * @param accessibleObject the member
+	 * @param flag the value of the flag
+	 * @return the member
+	 */
 	public <A extends AccessibleObject> A setAccessible(final A accessibleObject, final boolean flag) {
 		Throwable exception = null;
 		for (final ThrowingBiConsumer<AccessibleObject, Boolean, Throwable> accessibleSetter : accessibleSetters) {
@@ -469,6 +595,14 @@ public class Facade {
 		return Throwables.INSTANCE.throwException(exception);
 	}
 
+	/**
+	 * Sets the value of a field of an object through the JVM driver, when it is enabled, which also works on the final
+	 * fields, or through the reflection API, making the field accessible if needed.
+	 *
+	 * @param target the object, or {@code null} for a static field
+	 * @param field the field
+	 * @param value the value
+	 */
 	public void setFieldValue(final Object target, final Field field, final Object value) {
 		Throwable exception = null;
 		for (final ThrowingTriConsumer<Object, Field, Object, Throwable> fieldValueSetter : fieldValueSetters) {

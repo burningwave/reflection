@@ -28,7 +28,13 @@
  */
 package org.burningwave;
 
+/**
+ * Utility methods on objects.
+ */
 public class Objects {
+	/**
+	 * The instance of this class.
+	 */
 	public final static Objects INSTANCE;
 
 	static {
@@ -37,6 +43,13 @@ public class Objects {
 
 	private Objects() {}
 
+	/**
+	 * Returns an identifier of an object, made of the name of its class and of its identity hash code, such as
+	 * {@code com.example.MyClass@460141958}.
+	 *
+	 * @param target the object
+	 * @return the identifier
+	 */
 	public String getId(Object target) {
 		return target.getClass().getName() + "@" +  System.identityHashCode(target);
 	}

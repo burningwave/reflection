@@ -28,8 +28,20 @@
  */
 package org.burningwave.function;
 
+/**
+ * An operation that receives one argument and returns no result, and that can throw an exception.
+ *
+ * @param <T> the type of the argument
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingConsumer<T, E extends Throwable> {
 
+    /**
+     * Performs the operation.
+     *
+     * @param t the argument
+     * @throws E if the operation throws it
+     */
     void accept(T t) throws E;
 
 }

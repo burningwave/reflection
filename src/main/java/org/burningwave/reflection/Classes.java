@@ -32,8 +32,15 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
+/**
+ * Utility methods on classes: the wrappers of the primitive types, the assignability between types that also considers
+ * the wrappers, the classes of objects and the parts of the class names.
+ */
 @SuppressWarnings("unchecked")
 public class Classes {
+	/**
+	 * The instance of this class.
+	 */
 	public static final Classes INSTANCE;
 
 	static {
@@ -50,6 +57,12 @@ public class Classes {
 		emptyConstructorsArray = new Constructor<?>[]{};
 	}
 
+	/**
+	 * Returns the wrapper class of a primitive type, or the class itself if it is not primitive.
+	 *
+	 * @param cls the class
+	 * @return the wrapper class, such as {@link Integer} for {@code int}, or the class itself
+	 */
 	public Class<?> getClassOrWrapper(Class<?> cls) {
 		if (cls.isPrimitive()) {
 			if (cls == short.class) {
@@ -73,14 +86,36 @@ public class Classes {
 		return cls;
 	}
 
+	/**
+	 * Tells whether a class is the same as another one or a supertype of it, as {@link Class#isAssignableFrom(Class)}
+	 * does, after replacing the primitive types with their wrappers.
+	 *
+	 * @param cls_01 the class that receives the value
+	 * @param cls_02 the class of the value
+	 * @return {@code true} if a value of the second class can be assigned to the first one
+	 */
 	public boolean isAssignableFrom(Class<?> cls_01, Class<?> cls_02) {
 		return getClassOrWrapper(cls_01).isAssignableFrom(getClassOrWrapper(cls_02));
 	}
 
+	/**
+	 * Returns the class of an object.
+	 *
+	 * @param <T> the type of the object
+	 * @param object the object
+	 * @return the class, or {@code null} if the object is {@code null}
+	 */
 	public <T> Class<T> retrieveFrom(Object object) {
 		return object != null ? (Class<T>)object.getClass() : null;
 	}
 
+	/**
+	 * Returns the classes of some objects: the class of a {@code null} object is {@code null}, and a {@code null} array
+	 * gives an array with a single {@code null} element.
+	 *
+	 * @param objects the objects
+	 * @return the classes
+	 */
 	public Class<?>[] retrieveFrom(Object... objects) {
 		Class<?>[] classes = null;
 		if (objects != null) {
@@ -96,6 +131,12 @@ public class Classes {
 		return classes;
 	}
 
+	/**
+	 * Returns the package name of a class from its fully qualified name.
+	 *
+	 * @param className the fully qualified name of the class
+	 * @return the package name, or {@code null} if the class is in the default package
+	 */
 	public String retrievePackageName(String className) {
 		String packageName = null;
 		if (className.contains(("."))) {
@@ -104,6 +145,13 @@ public class Classes {
 		return packageName;
 	}
 
+	/**
+	 * Returns the simple name of a class from its name: the part after the last dot and, for a nested class, after the
+	 * last {@code $}.
+	 *
+	 * @param className the name of the class
+	 * @return the simple name
+	 */
 	public String retrieveSimpleName(String className) {
 		String classSimpleName = null;
 		if (className.contains(("."))) {

@@ -32,7 +32,13 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
 
+/**
+ * Throws exceptions, also the checked ones, without declaring them.
+ */
 public class Throwables {
+	/**
+	 * The instance of this class.
+	 */
 	public static final Throwables INSTANCE;
 	private final Thrower thrower;
 	static {
@@ -50,12 +56,28 @@ public class Throwables {
 		this.thrower = (Thrower)constructor.newInstance();
 	}
 
+	/**
+	 * Throws an {@link Exception} whose message is built from a message with {@code {}} placeholders, as
+	 * {@link Strings#compile(String, Object...)} does, even though this method does not declare it.
+	 *
+	 * @param <T> the type that the method seems to return, so that it can be used in a {@code return} statement
+	 * @param exc the message, with {@code {}} placeholders
+	 * @param placeHolderReplacements the values of the placeholders
+	 * @return never, because the method always throws the exception
+	 */
 	public <T> T throwException(final String exc, final Object... placeHolderReplacements) {
         return throwException(
     		new Exception(Strings.INSTANCE.compile(exc, placeHolderReplacements))
 		);
     }
 
+	/**
+	 * Throws an exception, also a checked one, without wrapping it and even though this method does not declare it.
+	 *
+	 * @param <T> the type that the method seems to return, so that it can be used in a {@code return} statement
+	 * @param exc the exception
+	 * @return never, because the method always throws the exception
+	 */
 	public <T> T throwException(final Throwable exc) {
         return thrower.throwException(exc);
     }

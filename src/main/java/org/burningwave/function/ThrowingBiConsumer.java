@@ -28,7 +28,21 @@
  */
 package org.burningwave.function;
 
+/**
+ * An operation that receives two arguments and returns no result, and that can throw an exception.
+ *
+ * @param <P0> the type of the first argument
+ * @param <P1> the type of the second argument
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingBiConsumer<P0, P1, E extends Throwable> {
 
+	/**
+	 * Performs the operation.
+	 *
+	 * @param p0 the first argument
+	 * @param p1 the second argument
+	 * @throws E if the operation throws it
+	 */
 	void accept(P0 p0, P1 p1)  throws E;
 }

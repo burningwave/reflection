@@ -28,8 +28,21 @@
  */
 package org.burningwave.function;
 
+/**
+ * A function that receives one argument and produces a result: the version of {@code java.util.function.Function} for
+ * Java 7.
+ *
+ * @param <T> the type of the argument
+ * @param <R> the type of the result
+ */
 public interface Function<T, R> {
 
+	/**
+	 * Applies the function.
+	 *
+	 * @param t the argument
+	 * @return the result
+	 */
 	R apply(T t);
 
 }

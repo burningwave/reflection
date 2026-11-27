@@ -28,8 +28,25 @@
  */
 package org.burningwave.function;
 
+/**
+ * An operation that receives three arguments and returns no result, and that can throw an exception.
+ *
+ * @param <P0> the type of the first argument
+ * @param <P1> the type of the second argument
+ * @param <P2> the type of the third argument
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingTriConsumer<P0, P1, P2, E extends Throwable> {
 
+    /**
+     * Performs the operation.
+     *
+     * @param p0 the first argument
+     * @param p1 the second argument
+     * @param p2 the third argument
+     * @throws Throwable if the operation throws an exception: unlike the other interfaces, this method declares
+     * {@link Throwable} and not {@code E}
+     */
     void accept(P0 p0, P1 p1, P2 p2) throws Throwable;
 
 }

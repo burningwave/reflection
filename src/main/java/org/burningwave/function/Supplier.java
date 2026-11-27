@@ -28,7 +28,17 @@
  */
 package org.burningwave.function;
 
+/**
+ * A supplier of results: the version of {@code java.util.function.Supplier} for Java 7.
+ *
+ * @param <T> the type of the result
+ */
 public interface Supplier<T> {
 
+    /**
+     * Returns a result.
+     *
+     * @return the result
+     */
     T get();
 }

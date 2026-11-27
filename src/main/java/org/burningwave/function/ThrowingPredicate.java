@@ -28,8 +28,21 @@
  */
 package org.burningwave.function;
 
+/**
+ * A predicate on one argument that can throw an exception.
+ *
+ * @param <T> the type of the argument
+ * @param <E> the type of the exception that can be thrown
+ */
 public interface ThrowingPredicate<T, E extends Throwable> {
 
+    /**
+     * Evaluates the predicate.
+     *
+     * @param t the argument
+     * @return {@code true} if the argument matches the predicate
+     * @throws E if the predicate throws it
+     */
     boolean test(T t) throws E;
 
 }
