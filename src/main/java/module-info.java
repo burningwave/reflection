@@ -31,7 +31,7 @@ module org.burningwave.reflection {
     requires java.base;
     requires static jdk.unsupported;
     requires static io.github.toolfactory.jvm;
-    requires static org.burningwave.jvm;
+    requires static org.burningwave.jni;
     requires org.burningwave;
 
     exports org.burningwave.reflection;

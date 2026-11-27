@@ -21,7 +21,7 @@
 
 Extracted from [**Burningwave Core**](https://burningwave.github.io/core/), Burningwave Reflection is an advanced, free and open source reflection engine.
 
-The main difference with Burningwave Core's reflection engine is that **the use of the [JVM Driver](https://burningwave.github.io/jvm-driver/) is optional and if the containing library is not present in the class path it is not used by default**. 
+The main difference with Burningwave Core's reflection engine is that **the use of the [JVM Driver](https://toolfactory.github.io/jvm-driver/) is optional and if the containing library is not present in the class path it is not used by default**. 
 
 And now we will see:
 * [including Burningwave Reflection in your project](#Including-Burningwave-Reflection-in-your-project)
@@ -63,17 +63,17 @@ requires org.burningwave.reflection;
 By default the JVM Driver is not imported by the Reflection library, so if you want to use it you just need to add the following to your pom:
 ```xml
 <dependency>
-    <groupId>org.burningwave</groupId>
+    <groupId>io.github.toolfactory</groupId>
     <artifactId>jvm-driver</artifactId>
-    <version>8.19.1</version>
+    <version>10.1.1</version>
 </dependency>	
 ```
 ... And the following to your `module-info.java`: 
 
 ```java
+requires org.burningwave.jni;
 requires jdk.unsupported;
 requires io.github.toolfactory.jvm;
-requires org.burningwave.jvm;
 ```
 If you want to add the JVM Driver to your project it is also possible to [disable it programmatically](#Configuration).
 
