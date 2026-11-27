@@ -31,7 +31,7 @@
 
 	<groupId>org.burningwave</groupId>
 	<artifactId>reflection</artifactId>
-	<version>4.6.0</version>
+	<version>4.6.1-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
 	<name>Burningwave Reflection</name>
@@ -117,7 +117,7 @@
 		<connection>scm:git:${repository.url}</connection>
 		<developerConnection>scm:git:${repository.url}</developerConnection>
 		<url>https://github.com/burningwave/reflection</url>
-		<tag>reflection-4.6.0</tag>
+		<tag>HEAD</tag>
 	</scm>
 
 	<dependencies>
