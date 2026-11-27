@@ -28,16 +28,42 @@
  */
 package org.burningwave.reflection;
 
+/**
+ * The base class of the criteria of this library: it has all the logic operations of the criteria of Burningwave Common
+ * and creates the new criteria through {@link Constructors}, so that their constructors do not need to be accessible.
+ *
+ * @param <E> the type of the elements to test
+ * @param <C> the type of the criteria
+ * @param <T> the type of the test context
+ */
 @SuppressWarnings("unchecked")
 public class Criteria<E, C extends Criteria<E, C, T>, T extends Criteria.TestContext<E, C>> extends org.burningwave.Criteria<E, C, T> {
 
+	/**
+	 * Creates a new criteria of the class of this one, through {@link Constructors#newInstanceOf(Class, Object...)}.
+	 *
+	 * @return the new criteria
+	 */
 	@Override
 	protected C newInstance() {
 		return (C)Constructors.INSTANCE.newInstanceOf(this.getClass());
 	}
 
+	/**
+	 * The base class of the simple criteria of this library, whose predicates receive only the element to test: it
+	 * creates the new criteria as {@link Criteria} does.
+	 *
+	 * @param <E> the type of the elements to test
+	 * @param <C> the type of the criteria
+	 */
 	public static class Simple<E, C extends Simple<E, C>> extends org.burningwave.Criteria.Simple<E, C>{
 
+		/**
+		 * Creates a new criteria of the class of this one, through
+		 * {@link Constructors#newInstanceOf(Class, Object...)}.
+		 *
+		 * @return the new criteria
+		 */
 		@Override
 		protected C newInstance() {
 			return (C)Constructors.INSTANCE.newInstanceOf(this.getClass());

@@ -59,8 +59,17 @@ import org.burningwave.Classes;
 import org.burningwave.Throwables;
 import org.burningwave.TriFunction;
 
+/**
+ * Finds the members of a class, filtered through a {@link MemberCriteria}, in the class and, depending on the criteria,
+ * in its interfaces and superclasses. The members declared by each class are retrieved through {@link Facade}, so
+ * through the JVM driver when it is enabled, which also returns the members that the reflection API filters out. It is
+ * also the base of {@link Fields}, {@link Methods} and {@link Constructors}.
+ */
 @SuppressWarnings("unchecked")
 public class Members {
+	/**
+	 * The instance of this class.
+	 */
 	public static final Members INSTANCE;
 	static final String ALL_FOR_CLASS = "all for class";
 
@@ -70,6 +79,16 @@ public class Members {
 
 	private Members() {}
 
+	/**
+	 * Returns all the members that match a criteria: first the ones of the class, then the ones of its interfaces and
+	 * of its superclasses, up to the class where the criteria stops the scan. If the criteria has a result predicate
+	 * that the members found do not pass, the result is empty.
+	 *
+	 * @param <M> the type of the members
+	 * @param criteria the member criteria
+	 * @param classFrom the class where the search starts
+	 * @return the members found
+	 */
 	public <M extends Member> Collection<M> findAll(MemberCriteria<M, ?, ?> criteria, Class<?> classFrom) {
 		Collection<M> result = findAll(
 			classFrom,
@@ -88,6 +107,14 @@ public class Members {
 					new LinkedHashSet<>();
 	}
 
+	/**
+	 * Returns the first member that matches a criteria, in the order of {@link #findAll(MemberCriteria, Class)}.
+	 *
+	 * @param <M> the type of the member
+	 * @param criteria the member criteria
+	 * @param classFrom the class where the search starts
+	 * @return the member, or {@code null} if no member matches
+	 */
 	public <M extends Member> M findFirst(MemberCriteria<M, ?, ?> criteria, Class<?> classFrom) {
 		Predicate<Collection<M>> resultPredicate = criteria.getResultPredicate();
 		if (resultPredicate == null) {
@@ -115,6 +142,15 @@ public class Members {
 		}
 	}
 
+	/**
+	 * Returns the only member that matches a criteria. If more than one member matches, this method throws an
+	 * {@link Exception}, even though it does not declare it.
+	 *
+	 * @param <M> the type of the member
+	 * @param criteria the member criteria
+	 * @param classFrom the class where the search starts
+	 * @return the member, or {@code null} if no member matches
+	 */
 	public <M extends Member> M findOne(MemberCriteria<M, ?, ?> criteria, Class<?> classFrom) {
 		Collection<M> members = findAll(criteria, classFrom);
 		if (members.size() > 1) {
@@ -123,6 +159,14 @@ public class Members {
 		return members.stream().findFirst().orElse(null);
 	}
 
+	/**
+	 * Tells whether at least one member matches a criteria.
+	 *
+	 * @param <M> the type of the members
+	 * @param criteria the member criteria
+	 * @param classFrom the class where the search starts
+	 * @return {@code true} if a member matches
+	 */
 	public <M extends Member> boolean match(MemberCriteria<M, ?, ?> criteria, Class<?> classFrom) {
 		return findFirst(criteria, classFrom) != null;
 	}
@@ -199,27 +243,70 @@ public class Members {
 				findFirst(initialClsFrom, currentScannedClass.getSuperclass(), clsPredicate, memberSupplier, predicate, visitedInterfaces);
 	}
 
+	/**
+	 * The base class of the classes that handle a kind of members, such as {@link Fields}.
+	 *
+	 * @param <M> the type of the members
+	 * @param <C> the type of the member criteria
+	 */
 	public static abstract class Handler<M extends Member, C extends MemberCriteria<M, C, ?>> {
 
+		/**
+		 * The base class of the classes that handle methods and constructors: it also finds their method handles.
+		 *
+		 * @param <E> the type of the executables
+		 * @param <C> the type of the criteria
+		 */
 		public static abstract class OfExecutable<E extends Executable, C extends ExecutableMemberCriteria<E, C, ?>> extends Members.Handler<E, C> {
 
 			OfExecutable() {}
 
+			/**
+			 * Returns the method handles of all the members that match a criteria.
+			 *
+			 * @param criteria the criteria
+			 * @param clsFrom the class where the search starts
+			 * @return the method handles
+			 */
 			public Collection<MethodHandle> findAllDirectHandle(C criteria, Class<?> clsFrom) {
 				return findAll(
 					criteria, clsFrom
 				).stream().map(this::findDirectHandle).collect(Collectors.toSet());
 			}
 
+			/**
+			 * Returns a method handle for a method or a constructor, found through a lookup with full access to its
+			 * class, see {@link Facade#executeWithConsulter(Class, org.burningwave.ThrowingFunction)}, so that it can
+			 * be invoked even if it is not accessible. The method handle of an instance method invokes that very
+			 * method, even if a subclass overrides it. The method handles are cached.
+			 *
+			 * @param executable the method or the constructor
+			 * @return the method handle
+			 */
 			public MethodHandle findDirectHandle(E executable) {
 				return findDirectHandleBox(executable).getHandler();
 			}
 
+			/**
+			 * Returns the method handle of the first member that matches a criteria.
+			 *
+			 * @param criteria the criteria
+			 * @param clsFrom the class where the search starts
+			 * @return the method handle, or {@code null} if no member matches
+			 */
 			public MethodHandle findFirstDirectHandle(C criteria, Class<?> clsFrom) {
 				return Optional.ofNullable(findFirst(criteria, clsFrom)).map(this::findDirectHandle).orElseGet(() -> null);
 			}
 
 
+			/**
+			 * Returns the method handle of the only member that matches a criteria: if more than one member matches,
+			 * this method throws an {@link Exception}, even though it does not declare it.
+			 *
+			 * @param criteria the criteria
+			 * @param clsFrom the class where the search starts
+			 * @return the method handle, or {@code null} if no member matches
+			 */
 			public MethodHandle findOneDirectHandle(C criteria, Class<?> clsFrom) {
 				return Optional.ofNullable(findOne(criteria, clsFrom)).map(this::findDirectHandle).orElseGet(() -> null);
 			}
@@ -444,6 +531,12 @@ public class Members {
 				return membersThatMatch;
 			}
 
+			/**
+			 * A method or a constructor together with its method handle, with the lookup that found it and with the
+			 * exception thrown if the method handle could not be found.
+			 *
+			 * @param <E> the type of the executable
+			 */
 			public static class Box<E extends Member> {
 				MethodHandles.Lookup consulter;
 				E executable;
@@ -458,18 +551,38 @@ public class Members {
 					this.exception = exception;
 				}
 
+				/**
+				 * Returns the lookup used to find the method handle.
+				 *
+				 * @return the lookup
+				 */
 				public MethodHandles.Lookup getConsulter() {
 					return consulter;
 				}
 
+				/**
+				 * Returns the method or the constructor.
+				 *
+				 * @return the method or the constructor
+				 */
 				public E getExecutable() {
 					return executable;
 				}
 
+				/**
+				 * Returns the method handle.
+				 *
+				 * @return the method handle, or {@code null} if it could not be found
+				 */
 				public MethodHandle getHandler() {
 					return handler;
 				}
 
+				/**
+				 * Returns the exception thrown while finding the method handle.
+				 *
+				 * @return the exception, or {@code null} if the method handle was found
+				 */
 				public Throwable getException() {
 					return exception;
 				}
@@ -478,10 +591,25 @@ public class Members {
 
 		}
 
+		/**
+		 * Returns all the members that match a criteria: see {@link Members#findAll(MemberCriteria, Class)}.
+		 *
+		 * @param criteria the member criteria
+		 * @param classFrom the class where the search starts
+		 * @return the members found
+		 */
 		public Collection<M> findAll(C criteria, Class<?> classFrom) {
 			return Members.INSTANCE.findAll(criteria, classFrom);
 		}
 
+		/**
+		 * Returns all the members that match a criteria, after making them accessible through
+		 * {@link #setAccessible(Member, boolean)}.
+		 *
+		 * @param criteria the member criteria
+		 * @param targetClass the class where the search starts
+		 * @return the members found
+		 */
 		public Collection<M> findAllAndMakeThemAccessible(
 			C criteria,
 			Class<?> targetClass
@@ -493,18 +621,47 @@ public class Members {
 			);
 		}
 
+		/**
+		 * Returns the first member that matches a criteria: see {@link Members#findFirst(MemberCriteria, Class)}.
+		 *
+		 * @param criteria the member criteria
+		 * @param classFrom the class where the search starts
+		 * @return the member, or {@code null} if no member matches
+		 */
 		public M findFirst(C criteria, Class<?> classFrom) {
 			return Members.INSTANCE.findFirst(criteria, classFrom);
 		}
 
+		/**
+		 * Returns the only member that matches a criteria: see {@link Members#findOne(MemberCriteria, Class)}.
+		 *
+		 * @param criteria the member criteria
+		 * @param classFrom the class where the search starts
+		 * @return the member, or {@code null} if no member matches
+		 */
 		public M findOne(C criteria, Class<?> classFrom) {
 			return Members.INSTANCE.findOne(criteria, classFrom);
 		}
 
+		/**
+		 * Tells whether at least one member matches a criteria.
+		 *
+		 * @param criteria the member criteria
+		 * @param classFrom the class where the search starts
+		 * @return {@code true} if a member matches
+		 */
 		public boolean match(C criteria, Class<?> classFrom) {
 			return Members.INSTANCE.match(criteria, classFrom);
 		}
 
+		/**
+		 * Sets the accessible flag of a member through
+		 * {@link Facade#setAccessible(java.lang.reflect.AccessibleObject, boolean)}, which uses the JVM driver, when it
+		 * is enabled, so it works also when the module system would not allow it.
+		 *
+		 * @param member the member
+		 * @param flag the value of the flag
+		 */
 		public void setAccessible(M member, boolean flag) {
 			Facade.INSTANCE.setAccessible(((AccessibleObject)member), flag);
 		}

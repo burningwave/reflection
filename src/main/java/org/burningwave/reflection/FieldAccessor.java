@@ -45,9 +45,26 @@ import org.burningwave.ThrowingBiFunction;
 import org.burningwave.ThrowingFunction;
 
 
+/**
+ * Reads and writes the values of the fields of an object through a path, which can go through the fields of the fields
+ * and through the elements of arrays, lists, maps and other collections:
+ * <pre>{@code
+ * String name = FieldAccessor.INSTANCE.get(order, "customer.name");
+ * Object item = FieldAccessor.INSTANCE.get(order, "items[0]");
+ * Object value = FieldAccessor.INSTANCE.get(object, "valuesByKey[key].values[2]");
+ * FieldAccessor.INSTANCE.set(order, "customer.name", "John");
+ * }</pre>
+ * The segments of a path are separated by dots: each one is the name of a field, followed by any number of indexes in
+ * brackets, or only indexes, which then apply to the object reached so far. An index is the position of an element in
+ * an array, in a list or, in the order of its iterator, in another collection, or the key of an element in a map whose
+ * keys are strings. The fields are read and written through {@link Fields}.
+ */
 @SuppressWarnings("unchecked")
 public abstract class FieldAccessor {
 
+	/**
+	 * The instance of this class.
+	 */
 	public final static FieldAccessor INSTANCE;
 
 	private final static String REG_EXP_FOR_INDEXES_OF_INDEXED_FIELDS = "\\[(.*?)\\]";
@@ -69,6 +86,15 @@ public abstract class FieldAccessor {
 		this.indexesSearcherForIndexedField = Pattern.compile(REG_EXP_FOR_INDEXES_OF_INDEXED_FIELDS);
 	}
 
+	/**
+	 * Returns the value at the end of a path that starts from an object. If the path is {@code null}, this method
+	 * throws an {@link IllegalArgumentException}.
+	 *
+	 * @param <T> the type of the value
+	 * @param obj the object
+	 * @param path the path
+	 * @return the value
+	 */
 	public <T> T get(Object obj, String path) {
 		if (path == null) {
 			throw new IllegalArgumentException("Field path cannot be null");
@@ -81,6 +107,15 @@ public abstract class FieldAccessor {
 		return (T)objToReturn;
 	}
 
+	/**
+	 * Sets the value at the end of a path that starts from an object: the object reached by the path without its last
+	 * segment is read as {@link #get(Object, String)} does, then the last segment is written. An empty path is ignored
+	 * and, if the path is {@code null}, this method throws an {@link IllegalArgumentException}.
+	 *
+	 * @param obj the object
+	 * @param path the path
+	 * @param value the value
+	 */
 	public void set(Object obj, String path, Object value) {
 		if (path == null) {
 			throw new IllegalArgumentException("Field path cannot be null");

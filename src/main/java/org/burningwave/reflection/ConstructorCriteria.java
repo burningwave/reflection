@@ -32,6 +32,14 @@ import java.lang.reflect.Constructor;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 
+/**
+ * A criteria that selects the constructors of a class: since the constructors are not inherited, the search usually
+ * does not need to scan the superclasses.
+ * <pre>{@code
+ * ConstructorCriteria criteria = ConstructorCriteria.withoutConsideringParentClasses().parameterTypesAreAssignableFrom(String.class);
+ * Collection<Constructor<?>> constructors = Constructors.INSTANCE.findAllAndMakeThemAccessible(criteria, MyClass.class);
+ * }</pre>
+ */
 public class ConstructorCriteria extends ExecutableMemberCriteria<
 	Constructor<?>, ConstructorCriteria, Criteria.TestContext<Constructor<?>, ConstructorCriteria>
 > {
@@ -39,14 +47,30 @@ public class ConstructorCriteria extends ExecutableMemberCriteria<
 		super();
 	}
 
+	/**
+	 * Creates a criteria that stops scanning the hierarchy after the first class that matches a predicate.
+	 *
+	 * @param predicate the predicate, which receives the class where the search started and the class being scanned
+	 * @return the new criteria
+	 */
 	public static ConstructorCriteria byScanUpTo(BiPredicate<Class<?>, Class<?>> predicate) {
 		return new ConstructorCriteria().scanUpTo(predicate);
 	}
 
+	/**
+	 * Creates a criteria that scans the whole hierarchy of the class where the search starts, up to {@link Object}.
+	 *
+	 * @return the new criteria
+	 */
 	public static ConstructorCriteria forEntireClassHierarchy() {
 		return new ConstructorCriteria();
 	}
 
+	/**
+	 * Creates a criteria that does not scan the superclasses of the class where the search starts.
+	 *
+	 * @return the new criteria
+	 */
 	public static ConstructorCriteria withoutConsideringParentClasses() {
 		return byScanUpTo((lastClassInHierarchy, currentScannedClass) -> {
             return lastClassInHierarchy.equals(currentScannedClass);
